@@ -175,7 +175,7 @@ echo htmlspecialchars( $menuNodes[$level2]['text'], ENT_QUOTES )
 								<h2 class="widgettitle"><?php $this->msg( 'personaltools' ) ?></h2>
 								<ul>
 								<?php
-								foreach ( $this->getPersonalTools() as $key => $item ) {
+								foreach ( $this->getPersonalToolsClassic() as $key => $item ) {
 									echo $this->makeListItem( $key, $item );
 								}
 								?>
@@ -285,13 +285,46 @@ foreach ( $validFooterIcons as $blockName => $footerIcons ) {
 	}
 
 	/**
+	 * Backwards compatibility method to get personal tools the "classic" way, merging
+	 * the user-interface-preferences, user-page, notifications and user-menu menus (T422975).
+	 *
+	 * @return array
+	 */
+	private function getPersonalToolsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$personalTools = array_merge(
+			$cNav['user-interface-preferences'],
+			$cNav['user-page'],
+			$cNav['notifications'],
+			$cNav['user-menu']
+		);
+
+		return $this->getSkin()->getPersonalToolsForMakeListItem( $personalTools );
+	}
+
+	/**
+	 * Backwards compatibility method to get content actions from modern menus.
+	 *
+	 * @return array
+	 */
+	private function getContentActionsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		return array_merge(
+			$cNav['associated-pages'],
+			$cNav['views'],
+			$cNav['actions'],
+			$cNav['variants']
+		);
+	}
+
+	/**
 	 * Outputs the content actions bar.
 	 */
 	private function cactions() {
 ?>
 								<div id="p-cactions" class="noprint">
 <?php
-foreach ( $this->data['content_actions'] as $key => $tab ) {
+foreach ( $this->getContentActionsClassic() as $key => $tab ) {
 	echo $this->makeListItem( $key, $tab );
 }
 		echo '</div>';
